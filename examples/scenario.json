@@ -1,0 +1,16 @@
+{
+  "text": "def hello():\n    return 1",
+  "edits": [
+    {
+      "operation": "replace",
+      "line": 2,
+      "text": "    return 2"
+    },
+    {
+      "operation": "insert",
+      "line": 3,
+      "text": "# finish"
+    }
+  ],
+  "query": "return"
+}
