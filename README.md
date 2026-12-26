@@ -8,20 +8,30 @@ The editor experiment separates text mutation and presentation from the history 
 
 The text buffer finds matching lines and Python keyword spans. The edit session performs line-based changes and produces a before/after diff. The history manager stores immutable before/after snapshots for edits; undo moves a revision to a redo stack, and applying a new change clears redo.
 
+### Reversible editing session
+
+The history manager maintains two stacks; new edits clear redo history, while undo and redo replay immutable snapshots.
+
 ```mermaid
 flowchart TD
-    A["Initial text and edits"]
-    B["Apply line changes and search"]
-    C["Reconstruct with undo and redo"]
-    D["Editor revision report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Initial line buffer"] --> P{"Valid edit and line index?"}
+    P -->|No| X["Reject invalid edit"]
+    P -->|Yes| B{"Edit operation"}
+    B -->|Insert| C["Insert at validated line"]
+    B -->|Replace| D["Replace existing line"]
+    B -->|Delete| E["Remove existing line"]
+    C --> F["Capture before and after snapshots"]
+    D --> F
+    E --> F
+    F --> G["Push revision to undo stack and clear redo"]
+    G --> H{"More edits?"}
+    H -->|Yes| P
+    H -->|No| I["Undo each revision onto redo stack"]
+    I --> J["Check equality with original buffer"]
+    J --> K["Redo each revision onto undo stack"]
+    K --> L["Check equality with final edited buffer"]
+    L --> M["Report undo and redo verification"]
 ```
-
-The two branches use the same input. `history_manager.py` contributes its own findings to the report assembled by `edit_session.py`, so the results can be inspected side by side.
 
 ## Getting started
 
